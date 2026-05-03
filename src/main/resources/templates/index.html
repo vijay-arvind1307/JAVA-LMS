@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>College LMS – Learning Management System</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   RESET & ROOT
+═══════════════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a56db;--primary-dark:#1348b5;--primary-light:#e8f0fe;
+  --secondary:#7c3aed;--success:#059669;--danger:#dc2626;--warning:#d97706;
+  --info:#0891b2;--gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;
+  --gray-300:#d1d5db;--gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;
+  --gray-700:#374151;--gray-800:#1f2937;--gray-900:#111827;
+  --white:#ffffff;--sidebar-w:260px;--header-h:60px;
+  --radius:10px;--shadow:0 2px 8px rgba(0,0,0,.12);
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+body{font-family:var(--font);background:var(--gray-100);color:var(--gray-800);min-height:100vh}
+button{cursor:pointer;font-family:var(--font)}
+input,select,textarea{font-family:var(--font)}
+a{color:inherit;text-decoration:none}
+
+/* ═══════════════════════════════════════════════════════════════
+   AUTH PAGE
+═══════════════════════════════════════════════════════════════ */
+#authPage{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;
+  background:linear-gradient(135deg,#1a56db 0%,#7c3aed 100%);
+  padding:20px;
+}
+.auth-card{
+  background:var(--white);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);
+  width:100%;max-width:440px;overflow:hidden;
+}
+.auth-brand{
+  background:linear-gradient(135deg,#1a56db,#7c3aed);
+  padding:30px 32px 24px;text-align:center;color:#fff;
+}
+.auth-brand h1{font-size:1.8rem;font-weight:700;letter-spacing:-0.5px}
+.auth-brand p{font-size:.9rem;opacity:.85;margin-top:4px}
+.auth-tabs{display:flex;border-bottom:2px solid var(--gray-200)}
+.auth-tab{
+  flex:1;padding:14px;text-align:center;font-size:.95rem;font-weight:600;
+  color:var(--gray-500);cursor:pointer;border:none;background:none;
+  transition:all .2s;
+}
+.auth-tab.active{color:var(--primary);border-bottom:2px solid var(--primary);margin-bottom:-2px}
+.auth-body{padding:28px 32px 32px}
+.auth-form{display:none}
+.auth-form.active{display:block}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:.85rem;font-weight:600;color:var(--gray-700);margin-bottom:6px}
+.field input,.field select{
+  width:100%;padding:10px 14px;border:1.5px solid var(--gray-300);border-radius:8px;
+  font-size:.95rem;transition:border-color .2s;
+}
+.field input:focus,.field select:focus{outline:none;border-color:var(--primary)}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+  border:none;border-radius:8px;font-size:.9rem;font-weight:600;
+  transition:all .2s;cursor:pointer;
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:var(--gray-200);color:var(--gray-700)}
+.btn-secondary:hover{background:var(--gray-300)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{opacity:.9}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{opacity:.9}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-warning:hover{opacity:.9}
+.btn-info{background:var(--info);color:#fff}
+.btn-info:hover{opacity:.9}
+.btn-purple{background:var(--secondary);color:#fff}
+.btn-purple:hover{opacity:.9}
+.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-sm{padding:6px 14px;font-size:.82rem}
+.btn-block{width:100%;justify-content:center}
+.btn-lg{padding:13px 28px;font-size:1rem}
+
+/* ═══════════════════════════════════════════════════════════════
+   APP LAYOUT
+═══════════════════════════════════════════════════════════════ */
+#appPage{display:none;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);background:var(--gray-900);color:#fff;
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;
+  height:100vh;z-index:100;transition:transform .3s;overflow-y:auto;
+}
+.sidebar-brand{
+  padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;gap:12px;
+}
+.sidebar-brand .logo{
+  width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--secondary));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;font-weight:700;flex-shrink:0;
+}
+.sidebar-brand .brand-text h2{font-size:1rem;font-weight:700;line-height:1.2}
+.sidebar-brand .brand-text p{font-size:.72rem;color:var(--gray-400);margin-top:2px}
+.sidebar-user{
+  margin:12px;padding:12px;background:rgba(255,255,255,.07);
+  border-radius:8px;
+}
+.sidebar-user .u-name{font-size:.9rem;font-weight:600}
+.sidebar-user .u-role{
+  font-size:.75rem;color:var(--gray-400);margin-top:2px;
+  display:flex;align-items:center;gap:4px;
+}
+.role-badge{
+  font-size:.7rem;padding:2px 8px;border-radius:20px;font-weight:600;
+}
+.role-badge.student{background:#1a56db22;color:#60a5fa}
+.role-badge.faculty{background:#7c3aed22;color:#a78bfa}
+.sidebar-nav{padding:8px 0;flex:1}
+.nav-section{padding:8px 16px 4px;font-size:.7rem;color:var(--gray-500);
+  font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-top:8px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;padding:10px 16px;
+  cursor:pointer;border-radius:0;color:var(--gray-300);
+  transition:all .2s;font-size:.88rem;border:none;background:none;
+  width:100%;text-align:left;margin:1px 0;
+}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:var(--primary);color:#fff;border-radius:0}
+.nav-item .nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0}
+.sidebar-footer{
+  padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);
+}
+.sidebar-footer button{
+  width:100%;padding:9px;background:rgba(220,38,38,.15);color:#f87171;
+  border:1px solid rgba(220,38,38,.3);border-radius:8px;font-size:.85rem;
+  font-weight:600;cursor:pointer;transition:all .2s;
+}
+.sidebar-footer button:hover{background:rgba(220,38,38,.3)}
+
+/* MAIN CONTENT */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  height:var(--header-h);background:var(--white);border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow);
+}
+.topbar-left h1{font-size:1.15rem;font-weight:700;color:var(--gray-800)}
+.topbar-left p{font-size:.8rem;color:var(--gray-500);margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.content{padding:24px;flex:1}
+
+/* ═══════════════════════════════════════════════════════════════
+   PANELS / SECTIONS
+═══════════════════════════════════════════════════════════════ */
+.panel{display:none}
+.panel.active{display:block}
+.page-header{margin-bottom:24px}
+.page-header h2{font-size:1.4rem;font-weight:700;color:var(--gray-900)}
+.page-header p{font-size:.9rem;color:var(--gray-500);margin-top:4px}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card-header{
+  padding:16px 20px;border-bottom:1px solid var(--gray-100);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-header h3{font-size:1rem;font-weight:700;color:var(--gray-800)}
+.card-body{padding:20px}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--white);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;
+}
+.stat-icon{
+  width:50px;height:50px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;
+}
+.stat-icon.blue{background:#dbeafe;color:#1d4ed8}
+.stat-icon.purple{background:#ede9fe;color:#7c3aed}
+.stat-icon.green{background:#d1fae5;color:#059669}
+.stat-icon.orange{background:#fef3c7;color:#d97706}
+.stat-icon.red{background:#fee2e2;color:#dc2626}
+.stat-icon.teal{background:#cffafe;color:#0891b2}
+.stat-info .stat-val{font-size:1.6rem;font-weight:700;line-height:1}
+.stat-info .stat-lbl{font-size:.78rem;color:var(--gray-500);margin-top:4px}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{background:var(--gray-50);padding:10px 14px;text-align:left;font-size:.8rem;
+   font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:.5px;
+   border-bottom:2px solid var(--gray-200)}
+td{padding:10px 14px;font-size:.88rem;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--gray-50)}
+
+/* BADGES */
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:20px;
+  font-size:.75rem;font-weight:600;
+}
+.badge-green{background:#d1fae5;color:#065f46}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-purple{background:#ede9fe;color:#5b21b6}
+.badge-orange{background:#fef3c7;color:#92400e}
+.badge-gray{background:#f3f4f6;color:#374151}
+
+/* ALERT */
+.alert{
+  padding:12px 16px;border-radius:8px;font-size:.88rem;
+  display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;
+}
+.alert-success{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+.alert-error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.alert-info{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.alert-warning{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+
+/* TOAST */
+#toast{
+  position:fixed;top:80px;right:24px;z-index:9999;
+  max-width:340px;padding:14px 18px;border-radius:10px;
+  font-size:.9rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);
+  transform:translateX(120%);transition:transform .3s;
+  display:flex;align-items:center;gap:10px;
+}
+#toast.show{transform:translateX(0)}
+#toast.success{background:#059669;color:#fff}
+#toast.error{background:#dc2626;color:#fff}
+#toast.info{background:#0891b2;color:#fff}
+
+/* MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:500;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--white);border-radius:16px;width:100%;max-width:560px;
+  max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.modal-header{
+  padding:20px 24px;border-bottom:1px solid var(--gray-100);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--white);z-index:1;
+}
+.modal-header h3{font-size:1.1rem;font-weight:700}
+.modal-close{
+  background:none;border:none;font-size:1.2rem;cursor:pointer;
+  color:var(--gray-400);padding:4px;border-radius:6px;
+}
+.modal-close:hover{background:var(--gray-100);color:var(--gray-700)}
+.modal-body{padding:24px}
+.modal-footer{
+  padding:16px 24px;border-top:1px solid var(--gray-100);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+
+/* FORM GROUPS */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:0}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.85rem;font-weight:600;color:var(--gray-700);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:10px 14px;border:1.5px solid var(--gray-300);
+  border-radius:8px;font-size:.9rem;transition:border-color .2s;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{
+  outline:none;border-color:var(--primary);
+}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-hint{font-size:.78rem;color:var(--gray-500);margin-top:4px}
+
+/* PROGRESS BAR */
+.progress-bar{background:var(--gray-200);border-radius:99px;height:8px;overflow:hidden}
+.progress-bar .fill{height:100%;border-radius:99px;transition:width .5s}
+.fill-green{background:var(--success)}
+.fill-blue{background:var(--primary)}
+.fill-orange{background:var(--warning)}
+.fill-red{background:var(--danger)}
+
+/* LEVEL BADGE */
+.level-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 14px;border-radius:20px;font-size:.8rem;font-weight:700;
+}
+.level-beginner{background:#fef3c7;color:#b45309}
+.level-intermediate{background:#dbeafe;color:#1e40af}
+.level-advanced{background:#d1fae5;color:#065f46}
+
+/* COURSE CARDS */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.course-card{
+  background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:pointer;
+}
+.course-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.course-card-header{
+  padding:16px 18px;background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;
+}
+.course-card-header h4{font-size:1rem;font-weight:700}
+.course-card-header p{font-size:.78rem;opacity:.85;margin-top:4px}
+.course-card-body{padding:16px 18px}
+.course-card-footer{
+  padding:12px 18px;border-top:1px solid var(--gray-100);
+  display:flex;gap:8px;justify-content:flex-end;
+}
+
+/* QUIZ PAGE */
+.quiz-container{max-width:760px;margin:0 auto}
+.quiz-header{
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;padding:24px;border-radius:var(--radius);margin-bottom:20px;
+}
+.quiz-progress{margin-top:14px}
+.quiz-progress-text{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px}
+.question-card{
+  background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:24px;margin-bottom:16px;
+}
+.question-num{font-size:.78rem;font-weight:700;color:var(--primary);margin-bottom:8px;text-transform:uppercase}
+.question-text{font-size:1rem;font-weight:600;line-height:1.5;margin-bottom:16px}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.options-grid{grid-template-columns:1fr}}
+.option-btn{
+  padding:12px 16px;border:2px solid var(--gray-200);border-radius:8px;
+  text-align:left;background:var(--white);font-size:.88rem;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;gap:10px;
+}
+.option-btn:hover{border-color:var(--primary);background:var(--primary-light)}
+.option-btn.selected{border-color:var(--primary);background:var(--primary-light);color:var(--primary);font-weight:600}
+.option-letter{
+  width:28px;height:28px;border-radius:50%;background:var(--gray-100);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.82rem;flex-shrink:0;
+}
+.option-btn.selected .option-letter{background:var(--primary);color:#fff}
+
+/* RESULT CARD */
+.result-card{
+  background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:32px;text-align:center;max-width:600px;margin:0 auto;
+}
+.result-score{font-size:3.5rem;font-weight:700;line-height:1}
+.result-label{font-size:1.2rem;font-weight:600;margin-top:8px}
+
+/* ADAPTIVE KNOWLEDGE MAP */
+.knowledge-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.km-card{
+  background:var(--white);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);border-top:4px solid var(--gray-200);
+}
+.km-card.beginner{border-top-color:var(--warning)}
+.km-card.intermediate{border-top-color:var(--primary)}
+.km-card.advanced{border-top-color:var(--success)}
+.km-subject{font-size:1rem;font-weight:700;margin-bottom:8px}
+.km-level{font-size:.8rem;color:var(--gray-500);margin-bottom:12px}
+.km-steps{display:flex;gap:6px;margin-top:10px}
+.km-step{
+  width:30px;height:6px;border-radius:3px;background:var(--gray-200);flex:1;
+}
+.km-step.done{background:var(--success)}
+.km-step.current{background:var(--primary)}
+
+/* ATTENDANCE FORM */
+.att-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.att-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;background:var(--gray-50);border-radius:8px;
+  border:1px solid var(--gray-200);
+}
+.att-info{display:flex;align-items:center;gap:12px}
+.att-avatar{
+  width:36px;height:36px;border-radius:50%;background:var(--primary-light);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.9rem;color:var(--primary);flex-shrink:0;
+}
+.att-controls{display:flex;gap:8px}
+.att-btn{
+  padding:5px 14px;border-radius:6px;border:1.5px solid;font-size:.8rem;
+  font-weight:600;cursor:pointer;transition:all .2s;
+}
+.att-btn.present{border-color:var(--success);color:var(--success);background:transparent}
+.att-btn.present.active{background:var(--success);color:#fff}
+.att-btn.absent{border-color:var(--danger);color:var(--danger);background:transparent}
+.att-btn.absent.active{background:var(--danger);color:#fff}
+
+/* AIKEN HINT BOX */
+.aiken-hint{
+  background:var(--gray-50);border:1px solid var(--gray-200);
+  border-radius:8px;padding:16px;font-family:'Courier New',monospace;
+  font-size:.82rem;line-height:1.7;color:var(--gray-700);
+}
+
+/* VIDEO CARD */
+.video-card{
+  background:var(--gray-50);border:1px solid var(--gray-200);
+  border-radius:8px;padding:14px;display:flex;align-items:center;gap:14px;
+}
+.video-icon{
+  width:44px;height:44px;background:var(--danger);color:#fff;
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.book-card{
+  background:var(--gray-50);border:1px solid var(--gray-200);
+  border-radius:8px;padding:14px;display:flex;align-items:center;gap:14px;
+}
+.book-icon{
+  width:44px;height:44px;background:var(--primary);color:#fff;
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+
+/* LOADING SPINNER */
+.spinner{
+  display:inline-block;width:20px;height:20px;
+  border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;animation:spin .6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* EMPTY STATE */
+.empty{
+  text-align:center;padding:48px 20px;color:var(--gray-400);
+}
+.empty .empty-icon{font-size:3rem;margin-bottom:12px;display:block}
+.empty p{font-size:.95rem}
+
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--gray-200);margin-bottom:20px;gap:4px}
+.tab{
+  padding:10px 20px;font-size:.9rem;font-weight:600;color:var(--gray-500);
+  cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;
+  margin-bottom:-2px;transition:all .2s;
+}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+.tab:hover:not(.active){color:var(--gray-700)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--gray-200);margin:20px 0}
+
+/* SEARCH */
+.search-box{
+  display:flex;align-items:center;gap:8px;background:var(--gray-50);
+  border:1.5px solid var(--gray-300);border-radius:8px;padding:8px 14px;
+}
+.search-box input{border:none;background:none;outline:none;font-size:.9rem;flex:1}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div id="toast">📢 <span id="toastMsg"></span></div>
+
+<!-- ═══════════════ AUTH PAGE ═══════════════ -->
+<div id="authPage">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <h1>🎓 College LMS</h1>
+      <p>Learning Management System</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <div class="auth-body">
+      <!-- Login -->
+      <div id="loginForm" class="auth-form active">
+        <div class="field">
+          <label>User ID</label>
+          <input type="number" id="loginId" placeholder="Enter your ID"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="doLogin()">Login →</button>
+        <p style="text-align:center;margin-top:16px;font-size:.85rem;color:var(--gray-500)">
+          New user? <span style="color:var(--primary);cursor:pointer;font-weight:600" onclick="switchAuthTab('register')">Register here</span>
+        </p>
+      </div>
+      <!-- Register -->
+      <div id="registerForm" class="auth-form">
+        <div class="field">
+          <label>User ID</label>
+          <input type="number" id="regId" placeholder="Choose a unique ID"/>
+        </div>
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your full name"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Choose password"/>
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <select id="regRole">
+            <option value="Student">Student</option>
+            <option value="Faculty">Faculty</option>
+          </select>
+        </div>
+        <button class="btn btn-success btn-block btn-lg" onclick="doRegister()">Register →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP PAGE ═══════════════ -->
+<div id="appPage">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">LMS</div>
+        <div class="brand-text">
+          <h2>College LMS</h2>
+          <p>Learning Platform</p>
+        </div>
+      </div>
+      <div class="sidebar-user">
+        <div class="u-name" id="sidebarName">—</div>
+        <div class="u-role">
+          <span id="sidebarRole" class="role-badge">—</span>
+          <span>ID: <span id="sidebarId">—</span></span>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+      <div class="sidebar-footer">
+        <button onclick="doLogout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h1 id="topbarTitle">Dashboard</h1>
+          <p id="topbarSub">Welcome back!</p>
+        </div>
+        <div class="topbar-right">
+          <span id="topbarDate" style="font-size:.82rem;color:var(--gray-500)"></span>
+        </div>
+      </div>
+
+      <div class="content" id="mainContent">
+        <!-- Panels injected here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+/* ─────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────── */
+let currentUser = null;   // {userId, name, role}
+let quizState   = null;   // active quiz session
+let attState    = {};     // attendance: {studentId: 'PRESENT'|'ABSENT'}
+
+/* ─────────────────────────────────────────────
+   UTILITIES
+───────────────────────────────────────────── */
+const API = (path, opts={}) =>
+  fetch(path, {headers:{'Content-Type':'application/json'},...opts})
+  .then(async r => {
+    const data = await r.json().catch(()=>({message:'Server error'}));
+    if (!r.ok) throw new Error(data.message || 'Request failed');
+    return data;
+  });
+
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  document.getElementById('toastMsg').textContent = msg;
+  t.className = `show ${type}`;
+  t.firstChild.textContent = icons[type]||'📢';
+  setTimeout(()=> t.className='', 3000);
+}
+
+function showModal(title, bodyHtml, footerHtml='') {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalFooter').innerHTML = footerHtml ||
+    '<button class="btn btn-secondary" onclick="closeModal()">Close</button>';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function setPanel(id) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.classList.toggle('active', n.dataset.panel===id);
+  });
+  const titles = {
+    'dashPanel':'Dashboard','coursePanel':'Courses','resourcePanel':'Resources',
+    'quizPanel':'Quiz','progressPanel':'My Progress','attendancePanel':'Attendance',
+    'feedbackPanel':'Feedback','facultyCoursePanel':'Course Management',
+    'facultyQuizPanel':'Quiz Management','facultyStudentPanel':'Students',
+    'facultyAttPanel':'Attendance','facultyReportPanel':'Reports & Export',
+    'facultyFeedbackPanel':'Feedback'
+  };
+  document.getElementById('topbarTitle').textContent = titles[id]||'LMS';
+  document.getElementById('topbarSub').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>
+    t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('loginForm').classList.toggle('active', tab==='login');
+  document.getElementById('registerForm').classList.toggle('active', tab==='register');
+}
+
+/* ─────────────────────────────────────────────
+   AUTH
+───────────────────────────────────────────── */
+async function doLogin() {
+  const id   = parseInt(document.getElementById('loginId').value);
+  const pass = document.getElementById('loginPass').value;
+  if (!id||!pass) return toast('Enter ID and password','error');
+  try {
+    const user = await API('/api/auth/login',{
+      method:'POST', body:JSON.stringify({userId:id, password:pass})
+    });
+    currentUser = user;
+    toast(`Welcome back, ${user.name}!`);
+    initApp();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function doRegister() {
+  const id   = parseInt(document.getElementById('regId').value);
+  const name = document.getElementById('regName').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const role = document.getElementById('regRole').value;
+  if (!id||!name||!pass) return toast('Fill all fields','error');
+  try {
+    await API('/api/auth/register',{
+      method:'POST', body:JSON.stringify({userId:id,name,password:pass,role})
+    });
+    toast('Registered! Please login.');
+    switchAuthTab('login');
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function doLogout() {
+  currentUser = null; quizState = null;
+  document.getElementById('authPage').style.display='flex';
+  document.getElementById('appPage').style.display='none';
+  document.getElementById('loginId').value='';
+  document.getElementById('loginPass').value='';
+}
+
+/* ─────────────────────────────────────────────
+   APP INIT
+───────────────────────────────────────────── */
+function initApp() {
+  document.getElementById('authPage').style.display='none';
+  document.getElementById('appPage').style.display='block';
+  document.getElementById('sidebarName').textContent = currentUser.name;
+  document.getElementById('sidebarId').textContent   = currentUser.userId;
+  const roleEl = document.getElementById('sidebarRole');
+  const role   = currentUser.role;
+  roleEl.textContent  = role;
+  roleEl.className    = 'role-badge '+(role==='Student'?'student':'faculty');
+  document.getElementById('topbarDate').textContent =
+    new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+  if (role === 'Student') buildStudentApp();
+  else                    buildFacultyApp();
+}
+
+/* ─────────────────────────────────────────────
+   STUDENT NAV & PANELS
+───────────────────────────────────────────── */
+function buildStudentApp() {
+  const nav = [
+    {icon:'🏠',label:'Dashboard',  panel:'dashPanel'},
+    {icon:'📚',label:'My Courses', panel:'coursePanel'},
+    {icon:'📖',label:'Resources',  panel:'resourcePanel'},
+    {icon:'📝',label:'Quiz',       panel:'quizPanel'},
+    {icon:'📊',label:'My Progress',panel:'progressPanel'},
+    {icon:'🗓️',label:'Attendance', panel:'attendancePanel'},
+    {icon:'💬',label:'Feedback',   panel:'feedbackPanel'},
+  ];
+  buildSidebar(nav);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="panel active" id="dashPanel">  ${studentDash()}   </div>
+    <div class="panel"        id="coursePanel"> ${studentCourses()}</div>
+    <div class="panel"        id="resourcePanel">${studentResources()}</div>
+    <div class="panel"        id="quizPanel">  ${studentQuiz()}   </div>
+    <div class="panel"        id="progressPanel">${studentProgress()}</div>
+    <div class="panel"        id="attendancePanel">${studentAttendance()}</div>
+    <div class="panel"        id="feedbackPanel">${studentFeedback()}</div>
+  `;
+  loadStudentDash();
+}
+
+function buildSidebar(items) {
+  document.getElementById('sidebarNav').innerHTML = items.map(i=>`
+    <button class="nav-item" data-panel="${i.panel}" onclick="setPanel('${i.panel}')">
+      <span class="nav-icon">${i.icon}</span> ${i.label}
+    </button>
+  `).join('');
+}
+
+/* ── STUDENT PANEL HTML BUILDERS ── */
+function studentDash() { return `
+<div class="page-header"><h2>Welcome, ${currentUser.name}! 👋</h2>
+  <p>Here's your learning overview for today.</p></div>
+<div class="stats-grid" id="sdStats"></div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3>📈 Quiz Performance</h3></div>
+    <div class="card-body" id="sdPerf"><div class="empty"><span class="empty-icon">📊</span><p>No attempts yet</p></div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>🧠 Adaptive Knowledge Level</h3></div>
+    <div class="card-body" id="sdKnowledge"><div class="empty"><span class="empty-icon">🧠</span><p>Attempt quizzes to track</p></div></div>
+  </div>
+</div>`; }
+
+function studentCourses() { return `
+<div class="page-header"><h2>📚 My Courses</h2><p>Enrolled and available courses</p></div>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(this,'stEnrolled')">My Enrolled Courses</button>
+  <button class="tab" onclick="switchTab(this,'stBrowse')">Browse All Courses</button>
+</div>
+<div class="tab-panel active" id="stEnrolled">
+  <div id="enrolledList"><div class="empty"><span class="empty-icon">📚</span><p>Loading...</p></div></div>
+</div>
+<div class="tab-panel" id="stBrowse">
+  <div id="browseList"><div class="empty"><span class="empty-icon">🔍</span><p>Loading...</p></div></div>
+</div>`; }
+
+function studentResources() { return `
+<div class="page-header"><h2>📖 Course Resources</h2><p>Books and videos from your faculty</p></div>
+<div class="form-group">
+  <label>Select Course</label>
+  <select id="resCourseSelect" onchange="loadCourseResources()">
+    <option value="">-- Select a course --</option>
+  </select>
+</div>
+<div id="resourceContent"></div>`; }
+
+function studentQuiz() { return `
+<div class="page-header"><h2>📝 Quizzes</h2><p>Test your subject knowledge</p></div>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(this,'qBuiltin')">Built-in Quizzes</button>
+  <button class="tab" onclick="switchTab(this,'qAiken')">Faculty Quizzes (Aiken)</button>
+</div>
+<div class="tab-panel active" id="qBuiltin">
+  <div class="card card-body" style="max-width:500px">
+    <h3 style="margin-bottom:16px">Start a Built-in Subject Quiz</h3>
+    <div class="form-group">
+      <label>Select Subject</label>
+      <select id="builtinSubject">
+        <option value="DS">Data Structures (DS)</option>
+        <option value="DBMS">Database Management Systems (DBMS)</option>
+        <option value="ES">Embedded Systems (ES)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="startBuiltinQuiz()">▶ Start Quiz (20 questions)</button>
+  </div>
+</div>
+<div class="tab-panel" id="qAiken">
+  <div class="card card-body" style="max-width:500px">
+    <h3 style="margin-bottom:16px">Start Faculty-Uploaded Quiz</h3>
+    <div class="form-group">
+      <label>Select Course</label>
+      <select id="aikenCourse" onchange="loadAikenSubjects()">
+        <option value="">-- Select course --</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Subject</label>
+      <input type="text" id="aikenSubject" placeholder="e.g. NETWORKING, OS, JAVA"/>
+    </div>
+    <button class="btn btn-purple" onclick="startAikenQuiz()">▶ Start Faculty Quiz</button>
+  </div>
+</div>
+<div id="quizArea" style="margin-top:20px"></div>`; }
+
+function studentProgress() { return `
+<div class="page-header"><h2>📊 My Progress</h2><p>Track your learning journey</p></div>
+<div id="progressContent"><div class="empty"><span class="empty-icon">📊</span><p>Loading...</p></div></div>`; }
+
+function studentAttendance() { return `
+<div class="page-header"><h2>🗓️ My Attendance</h2><p>View your attendance records</p></div>
+<div class="form-group" style="max-width:320px">
+  <label>Select Course</label>
+  <select id="attCourseSelect" onchange="loadStudentAttendance()">
+    <option value="">-- Select course --</option>
+  </select>
+</div>
+<div id="attContent"></div>`; }
+
+function studentFeedback() { return `
+<div class="page-header"><h2>💬 Give Feedback</h2><p>Share your thoughts on courses</p></div>
+<div class="card" style="max-width:560px">
+  <div class="card-header"><h3>Submit Feedback</h3></div>
+  <div class="card-body">
+    <div class="form-group">
+      <label>Course</label>
+      <select id="fbCourse"><option value="">-- Select course --</option></select>
+    </div>
+    <div class="form-group">
+      <label>Your Feedback</label>
+      <textarea id="fbMessage" rows="4" placeholder="Write your feedback here..."></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="submitFeedback()">📤 Submit Feedback</button>
+  </div>
+</div>`; }
+
+/* ─────────────────────────────────────────────
+   FACULTY NAV & PANELS
+───────────────────────────────────────────── */
+function buildFacultyApp() {
+  const nav = [
+    {icon:'🏠', label:'Dashboard',         panel:'dashPanel'},
+    {icon:'📚', label:'Course Management', panel:'facultyCoursePanel'},
+    {icon:'📝', label:'Quiz Management',   panel:'facultyQuizPanel'},
+    {icon:'👥', label:'Students',          panel:'facultyStudentPanel'},
+    {icon:'🗓️', label:'Attendance',        panel:'facultyAttPanel'},
+    {icon:'📊', label:'Reports & Export',  panel:'facultyReportPanel'},
+    {icon:'💬', label:'Feedback',          panel:'facultyFeedbackPanel'},
+  ];
+  buildSidebar(nav);
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="panel active" id="dashPanel">        ${facultyDash()}        </div>
+    <div class="panel"        id="facultyCoursePanel">${facultyCourses()}     </div>
+    <div class="panel"        id="facultyQuizPanel">  ${facultyQuiz()}        </div>
+    <div class="panel"        id="facultyStudentPanel">${facultyStudents()}   </div>
+    <div class="panel"        id="facultyAttPanel">   ${facultyAtt()}         </div>
+    <div class="panel"        id="facultyReportPanel">${facultyReports()}     </div>
+    <div class="panel"        id="facultyFeedbackPanel">${facultyFeedback()}  </div>
+  `;
+  loadFacultyDash();
+}
+
+function facultyDash() { return `
+<div class="page-header"><h2>Faculty Dashboard 🎓</h2><p>Manage your courses, students and assessments</p></div>
+<div class="stats-grid" id="fdStats"></div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header"><h3>📚 My Courses</h3>
+      <button class="btn btn-primary btn-sm" onclick="setPanel('facultyCoursePanel');setTimeout(openAddCourse,100)">+ Add Course</button>
+    </div>
+    <div class="card-body" id="fdCourses"></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>📊 Recent Student Activity</h3></div>
+    <div class="card-body" id="fdActivity"></div>
+  </div>
+</div>`; }
+
+function facultyCourses() { return `
+<div class="page-header"><h2>📚 Course Management</h2><p>Create and manage your courses</p></div>
+<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+  <button class="btn btn-primary" onclick="openAddCourse()">+ New Course</button>
+</div>
+<div id="facultyCourseList"></div>`; }
+
+function facultyQuiz() { return `
+<div class="page-header"><h2>📝 Quiz Management</h2><p>Schedule quizzes and upload Aiken format question banks</p></div>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(this,'fqSchedule')">Schedule Quiz</button>
+  <button class="tab" onclick="switchTab(this,'fqAiken')">Upload Aiken Quiz</button>
+  <button class="tab" onclick="switchTab(this,'fqHelp')">Aiken Format Help</button>
+</div>
+<div class="tab-panel active" id="fqSchedule">
+  <div class="card" style="max-width:500px">
+    <div class="card-header"><h3>Schedule a Subject Quiz</h3></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Course</label>
+        <select id="schedCourse"><option value="">-- Select course --</option></select>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <select id="schedSubject">
+          <option value="DS">Data Structures (DS)</option>
+          <option value="DBMS">Database Management Systems (DBMS)</option>
+          <option value="ES">Embedded Systems (ES)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="scheduleQuiz()">📅 Schedule Quiz</button>
+    </div>
+  </div>
+</div>
+<div class="tab-panel" id="fqAiken">
+  <div class="card" style="max-width:640px">
+    <div class="card-header"><h3>Upload Aiken Format Quiz</h3></div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Course</label>
+        <select id="aikenUploadCourse"><option value="">-- Select course --</option></select>
+      </div>
+      <div class="form-group">
+        <label>Subject Name (e.g. NETWORKING, OS, JAVA, DS)</label>
+        <input type="text" id="aikenUploadSubject" placeholder="e.g. NETWORKING"/>
+      </div>
+      <div class="tabs" style="margin-bottom:16px">
+        <button class="tab active" onclick="switchTab(this,'aukFile')">Upload File</button>
+        <button class="tab" onclick="switchTab(this,'aukText')">Paste Text</button>
+      </div>
+      <div class="tab-panel active" id="aukFile">
+        <div class="form-group">
+          <label>Aiken .txt File</label>
+          <input type="file" id="aikenFile" accept=".txt"/>
+          <div class="form-hint">Upload a .txt file containing questions in Aiken format</div>
+        </div>
+        <button class="btn btn-purple" onclick="uploadAikenFile()">📤 Upload Quiz File</button>
+      </div>
+      <div class="tab-panel" id="aukText">
+        <div class="form-group">
+          <label>Paste Aiken Content</label>
+          <textarea id="aikenTextContent" rows="10" placeholder="Paste Aiken format questions here..."></textarea>
+        </div>
+        <button class="btn btn-purple" onclick="uploadAikenText()">📤 Upload Quiz Text</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="tab-panel" id="fqHelp">
+  <div class="card">
+    <div class="card-header"><h3>📋 Aiken Format Guide</h3></div>
+    <div class="card-body">
+      <p style="margin-bottom:12px;color:var(--gray-600)">
+        The <strong>Aiken format</strong> is a simple plain-text format for multiple-choice questions.
+        Each question must follow this exact structure:
+      </p>
+      <div class="aiken-hint">
+What is the capital of India?<br>
+A. Mumbai<br>
+B. Chennai<br>
+C. New Delhi<br>
+D. Kolkata<br>
+ANSWER: C<br>
+<br>
+Which data structure uses LIFO order?<br>
+A. Queue<br>
+B. Stack<br>
+C. Tree<br>
+D. Graph<br>
+ANSWER: B
+      </div>
+      <div class="alert alert-info" style="margin-top:16px">
+        <span>ℹ️</span>
+        <div>
+          <strong>Rules:</strong>
+          <ul style="margin-top:6px;padding-left:18px;line-height:2">
+            <li>Question text on its own line (no letter prefix)</li>
+            <li>Options: A. B. C. D. (use period or parenthesis)</li>
+            <li>Answer line must be exactly: ANSWER: X</li>
+            <li>Separate questions with a blank line</li>
+            <li>Save as .txt file (UTF-8 encoding)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>`; }
+
+function facultyStudents() { return `
+<div class="page-header"><h2>👥 Student Management</h2><p>View all students and their progress</p></div>
+<div id="studentList"><div class="empty"><span class="empty-icon">👥</span><p>Loading...</p></div></div>`; }
+
+function facultyAtt() { return `
+<div class="page-header"><h2>🗓️ Attendance Management</h2><p>Mark and export student attendance</p></div>
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(this,'attMark')">Mark Attendance</button>
+  <button class="tab" onclick="switchTab(this,'attView')">View Records</button>
+</div>
+<div class="tab-panel active" id="attMark">
+  <div class="card" style="max-width:700px">
+    <div class="card-header"><h3>Mark Today's Attendance</h3></div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Course</label>
+          <select id="attCourse" onchange="loadAttStudents()">
+            <option value="">-- Select course --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="attDate"/>
+        </div>
+      </div>
+      <div id="attStudentList"></div>
+      <div id="attSubmitArea" style="display:none;margin-top:16px">
+        <button class="btn btn-success" onclick="submitAttendance()">✅ Save Attendance</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="tab-panel" id="attView">
+  <div class="form-group" style="max-width:320px">
+    <label>Course</label>
+    <select id="attViewCourse" onchange="loadAttView()">
+      <option value="">-- Select course --</option>
+    </select>
+  </div>
+  <div id="attViewContent"></div>
+</div>`; }
+
+function facultyReports() { return `
+<div class="page-header"><h2>📊 Reports & Export</h2><p>Download Excel sheets for attendance and marks</p></div>
+<div class="grid-2" style="max-width:700px">
+  <div class="card">
+    <div class="card-header"><h3>📋 Attendance Sheet</h3></div>
+    <div class="card-body">
+      <p style="font-size:.9rem;color:var(--gray-600);margin-bottom:16px">
+        Download full attendance records for a course as Excel (.xlsx)
+      </p>
+      <div class="form-group">
+        <label>Select Course</label>
+        <select id="exportAttCourse"><option value="">-- Select --</option></select>
+      </div>
+      <a id="attExportBtn" class="btn btn-success" onclick="exportAttendance()">⬇ Download Attendance</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h3>📈 Marks Sheet</h3></div>
+    <div class="card-body">
+      <p style="font-size:.9rem;color:var(--gray-600);margin-bottom:16px">
+        Download quiz marks for all students in a course as Excel (.xlsx)
+      </p>
+      <div class="form-group">
+        <label>Select Course</label>
+        <select id="exportMarksCourse"><option value="">-- Select --</option></select>
+      </div>
+      <a id="marksExportBtn" class="btn btn-info" onclick="exportMarks()">⬇ Download Marks</a>
+    </div>
+  </div>
+</div>`; }
+
+function facultyFeedback() { return `
+<div class="page-header"><h2>💬 Student Feedback</h2><p>View all feedback submitted by students</p></div>
+<div class="form-group" style="max-width:320px">
+  <label>Filter by Course</label>
+  <select id="feedbackCourseFilter" onchange="loadFacultyFeedback()">
+    <option value="">All Courses</option>
+  </select>
+</div>
+<div id="feedbackList"><div class="empty"><span class="empty-icon">💬</span><p>Loading...</p></div></div>`; }
+
+/* ─────────────────────────────────────────────
+   STUDENT DATA LOADERS
+───────────────────────────────────────────── */
+async function loadStudentDash() {
+  try {
+    const [progress, courses] = await Promise.all([
+      API(`/api/student/${currentUser.userId}/progress`),
+      API(`/api/student/${currentUser.userId}/courses`)
+    ]);
+    // Stats
+    document.getElementById('sdStats').innerHTML = `
+      <div class="stat-card"><div class="stat-icon blue">📚</div>
+        <div class="stat-info"><div class="stat-val">${courses.length}</div><div class="stat-lbl">Enrolled Courses</div></div></div>
+      <div class="stat-card"><div class="stat-icon purple">📝</div>
+        <div class="stat-info"><div class="stat-val">${progress.attemptCount}</div><div class="stat-lbl">Quiz Attempts</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">🏅</div>
+        <div class="stat-info"><div class="stat-val">${progress.lastLevel||'—'}</div><div class="stat-lbl">Last Performance</div></div></div>
+    `;
+    // Performance chart
+    if (progress.attempts && progress.attempts.length > 0) {
+      const last5 = progress.attempts.slice(-5).reverse();
+      document.getElementById('sdPerf').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${last5.map(a=>`
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="width:50px;font-size:.75rem;font-weight:700;color:var(--gray-600)">${a.subject}</span>
+              <div class="progress-bar" style="flex:1">
+                <div class="fill ${a.score/a.total>=.9?'fill-green':a.score/a.total>=.6?'fill-blue':'fill-orange'}"
+                  style="width:${Math.round(a.score/a.total*100)}%"></div>
+              </div>
+              <span style="font-size:.8rem;font-weight:700;min-width:40px">${a.score}/${a.total}</span>
+              <span class="badge ${levelBadgeClass(a.level)}">${a.level}</span>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+    // Knowledge map
+    const levels = progress.subjectLevels||{};
+    const subjects = Object.keys(levels);
+    if (subjects.length > 0) {
+      document.getElementById('sdKnowledge').innerHTML = `
+        <div class="knowledge-map">
+          ${subjects.map(s=>`
+            <div class="km-card ${levels[s].toLowerCase()}">
+              <div class="km-subject">${s}</div>
+              <div class="km-level">Current Level</div>
+              <span class="level-badge level-${levels[s].toLowerCase()}">${levels[s]}</span>
+              <div class="km-steps">
+                <div class="km-step ${['Intermediate','Advanced'].includes(levels[s])?'done':'current'}"></div>
+                <div class="km-step ${levels[s]==='Advanced'?'done':levels[s]==='Intermediate'?'current':''}"></div>
+                <div class="km-step ${levels[s]==='Advanced'?'current':''}"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+    // Load enrolled courses for panels
+    populateStudentCourseSelects(courses);
+    renderEnrolledCourses(courses);
+    loadBrowseCourses();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function populateStudentCourseSelects(courses) {
+  ['resCourseSelect','attCourseSelect','fbCourse','aikenCourse'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = `<option value="">-- Select course --</option>` +
+      courses.map(c=>`<option value="${c.courseId}">${c.courseName}</option>`).join('');
+  });
+}
+
+function renderEnrolledCourses(courses) {
+  const el = document.getElementById('enrolledList');
+  if (!el) return;
+  if (!courses.length) {
+    el.innerHTML = `<div class="empty"><span class="empty-icon">📚</span><p>Not enrolled in any course yet.</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="course-grid">
+    ${courses.map(c=>`
+      <div class="course-card">
+        <div class="course-card-header">
+          <h4>📘 ${c.courseName}</h4>
+          <p>ID: ${c.courseId}</p>
+        </div>
+        <div class="course-card-body">
+          <p style="font-size:.85rem;color:var(--gray-600);margin-bottom:10px">
+            ${c.courseDescription||'No description provided.'}
+          </p>
+          ${c.scheduledSubject ? `<span class="badge badge-green">Quiz: ${c.scheduledSubject}</span>` : ''}
+          ${c.hasBooks ? `<span class="badge badge-blue" style="margin-left:4px">📖 Books</span>` : ''}
+          ${c.hasVideos ? `<span class="badge badge-purple" style="margin-left:4px">🎬 Videos</span>` : ''}
+        </div>
+        <div class="course-card-footer">
+          <button class="btn btn-outline btn-sm" onclick="openCourseResources(${c.courseId},'${c.courseName}')">View Resources</button>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+async function loadBrowseCourses() {
+  const el = document.getElementById('browseList');
+  if (!el) return;
+  try {
+    const courses = await API('/api/student/all-courses');
+    if (!courses.length) {
+      el.innerHTML = `<div class="empty"><span class="empty-icon">🔍</span><p>No courses available yet.</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="course-grid">
+      ${courses.map(c=>`
+        <div class="course-card">
+          <div class="course-card-header">
+            <h4>📘 ${c.courseName}</h4>
+            <p>${c.subjectTags||''}</p>
+          </div>
+          <div class="course-card-body">
+            <p style="font-size:.85rem;color:var(--gray-600);margin-bottom:12px">
+              ${c.courseDescription||'No description provided.'}
+            </p>
+          </div>
+          <div class="course-card-footer">
+            <button class="btn btn-primary btn-sm"
+              onclick="joinCourse(${c.courseId},'${c.courseName}')">+ Enroll</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  } catch(e) {}
+}
+
+async function joinCourse(courseId, name) {
+  try {
+    await API(`/api/student/${currentUser.userId}/join-course/${courseId}`,{method:'POST'});
+    toast(`Enrolled in ${name}!`);
+    loadStudentDash();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function loadCourseResources() {
+  const courseId = document.getElementById('resCourseSelect').value;
+  const el = document.getElementById('resourceContent');
+  if (!courseId) { el.innerHTML=''; return; }
+  try {
+    const data = await API(`/api/student/${currentUser.userId}/courses/${courseId}/resources`);
+    el.innerHTML = `
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><h3>📖 ${data.courseName}</h3></div>
+        <div class="card-body">
+          ${data.description ? `<p style="margin-bottom:16px;color:var(--gray-600)">${data.description}</p><div class="divider"></div>` : ''}
+          <h4 style="margin-bottom:12px">📚 Study Books / Materials</h4>
+          ${data.books.length ? data.books.map(b=>`
+            <div class="book-card" style="margin-bottom:10px">
+              <div class="book-icon">📄</div>
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:.9rem">${b}</div>
+                <div style="font-size:.78rem;color:var(--gray-500);margin-top:2px">Course material</div>
+              </div>
+              <a class="btn btn-primary btn-sm"
+                href="/api/student/courses/${courseId}/books/${b}" target="_blank">⬇ Download</a>
+            </div>`).join('') : `<div class="empty" style="padding:20px"><span class="empty-icon" style="font-size:2rem">📚</span><p>No books uploaded yet</p></div>`}
+          <div class="divider"></div>
+          <h4 style="margin-bottom:12px">🎬 Video Resources</h4>
+          ${data.videos.length ? data.videos.map(v=>`
+            <div class="video-card" style="margin-bottom:10px">
+              <div class="video-icon">▶</div>
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:.9rem">${v.title}</div>
+                <div style="font-size:.78rem;color:var(--gray-500);margin-top:2px;word-break:break-all">${v.url}</div>
+              </div>
+              <a class="btn btn-danger btn-sm" href="${v.url}" target="_blank">▶ Watch</a>
+            </div>`).join('') : `<div class="empty" style="padding:20px"><span class="empty-icon" style="font-size:2rem">🎬</span><p>No videos added yet</p></div>`}
+        </div>
+      </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function openCourseResources(courseId, name) {
+  setPanel('resourcePanel');
+  setTimeout(()=>{
+    const sel = document.getElementById('resCourseSelect');
+    if (sel) { sel.value = courseId; loadCourseResources(); }
+  },100);
+}
+
+/* ─────────────────────────────────────────────
+   QUIZ (STUDENT)
+───────────────────────────────────────────── */
+async function startBuiltinQuiz() {
+  const subject = document.getElementById('builtinSubject').value;
+  try {
+    const questions = await API(`/api/student/${currentUser.userId}/quiz/${subject}/questions`);
+    launchQuiz(questions, subject, 'builtin', null);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function startAikenQuiz() {
+  const courseId = document.getElementById('aikenCourse').value;
+  const subject  = document.getElementById('aikenSubject').value.trim().toUpperCase();
+  if (!courseId || !subject) return toast('Select course and enter subject','error');
+  try {
+    const questions = await API(`/api/student/${currentUser.userId}/courses/${courseId}/aiken-quiz/${subject}/questions`);
+    launchQuiz(questions, subject, 'aiken', courseId);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function launchQuiz(questions, subject, type, courseId) {
+  quizState = {questions, subject, type, courseId, answers: new Array(questions.length).fill(''), current: 0};
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const area = document.getElementById('quizArea');
+  if (!quizState) return;
+  const {questions, subject, current, answers} = quizState;
+  const q = questions[current];
+  const opts = q.options || [];
+  const letters = ['A','B','C','D'];
+
+  area.innerHTML = `
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-size:.85rem;opacity:.8">Subject: ${subject}</div>
+            <div style="font-size:1.2rem;font-weight:700;margin-top:4px">Question ${current+1} of ${questions.length}</div></div>
+          <div style="text-align:right">
+            <div style="font-size:2rem;font-weight:700">${current+1}<span style="font-size:1rem;opacity:.7">/${questions.length}</span></div>
+          </div>
+        </div>
+        <div class="quiz-progress">
+          <div class="quiz-progress-text">
+            <span>Progress</span><span>${Math.round((current/questions.length)*100)}%</span>
+          </div>
+          <div class="progress-bar"><div class="fill fill-green" style="width:${(current/questions.length)*100}%"></div></div>
+        </div>
+      </div>
+      <div class="question-card">
+        <div class="question-num">Question ${current+1}</div>
+        <div class="question-text">${q.questionText}</div>
+        <div class="options-grid">
+          ${opts.map((opt,i)=>`
+            <button class="option-btn ${answers[current]===letters[i]?'selected':''}"
+              onclick="selectAnswer('${letters[i]}')">
+              <span class="option-letter">${letters[i]}</span>
+              <span>${opt}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:space-between;max-width:760px">
+        ${current > 0 ? `<button class="btn btn-secondary" onclick="quizNav(-1)">← Previous</button>` : '<div></div>'}
+        ${current < questions.length-1
+          ? `<button class="btn btn-primary" onclick="quizNav(1)">Next →</button>`
+          : `<button class="btn btn-success" onclick="submitQuiz()">✅ Submit Quiz</button>`}
+      </div>
+    </div>`;
+}
+
+function selectAnswer(letter) {
+  quizState.answers[quizState.current] = letter;
+  renderQuizQuestion();
+}
+
+function quizNav(dir) {
+  quizState.current = Math.max(0, Math.min(quizState.questions.length-1, quizState.current+dir));
+  renderQuizQuestion();
+}
+
+async function submitQuiz() {
+  const {subject, type, courseId, answers, questions} = quizState;
+  const unanswered = answers.filter(a=>a==='').length;
+  if (unanswered > 0) {
+    if (!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+  }
+  try {
+    let result;
+    if (type === 'builtin') {
+      result = await API(`/api/student/${currentUser.userId}/quiz/${subject}/submit`,{
+        method:'POST', body:JSON.stringify({answers})
+      });
+    } else {
+      result = await API(`/api/student/${currentUser.userId}/courses/${courseId}/aiken-quiz/${subject}/submit`,{
+        method:'POST', body:JSON.stringify({answers})
+      });
+    }
+    showQuizResult(result);
+    quizState = null;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function showQuizResult(r) {
+  const pct = Math.round((r.score/r.total)*100);
+  const color = pct===100?'#059669':pct>=75?'#1a56db':pct>=50?'#d97706':'#dc2626';
+  document.getElementById('quizArea').innerHTML = `
+    <div class="result-card">
+      <div style="font-size:3rem;margin-bottom:12px">
+        ${pct===100?'🏆':pct>=75?'🎉':pct>=50?'👍':'📚'}
+      </div>
+      <div class="result-score" style="color:${color}">${r.score}<span style="font-size:1.5rem;color:var(--gray-400)">/${r.total}</span></div>
+      <div class="result-label">${r.level}</div>
+      <div style="margin-top:16px;padding:12px;background:var(--gray-50);border-radius:8px;display:inline-block">
+        Subject Level: <span class="level-badge level-${(r.currentSubjectLevel||'beginner').toLowerCase()}">${r.currentSubjectLevel}</span>
+        ${r.levelAdvanced ? '<span class="badge badge-green" style="margin-left:8px">🆙 Level Advanced!</span>' : ''}
+      </div>
+      ${r.wrongAnswers && r.wrongAnswers.length > 0 ? `
+        <div style="margin-top:20px;text-align:left">
+          <h4 style="margin-bottom:12px;color:var(--danger)">❌ Review Wrong Answers (${r.wrongAnswers.length})</h4>
+          ${r.wrongAnswers.map(w=>`
+            <div style="background:#fff7f7;border:1px solid #fca5a5;border-radius:8px;padding:12px;margin-bottom:10px">
+              <p style="font-weight:600;margin-bottom:6px">${w.questionText}</p>
+              <p style="font-size:.85rem;color:var(--danger)">Your answer: <strong>${w.givenAnswer}</strong></p>
+              <p style="font-size:.85rem;color:var(--success)">Correct answer: <strong>${w.correctAnswer}</strong></p>
+            </div>`).join('')}
+        </div>` : ''}
+      <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="loadStudentDash();setPanel('dashPanel')">View Dashboard</button>
+        <button class="btn btn-outline" onclick="document.getElementById('quizArea').innerHTML=''">Try Another</button>
+      </div>
+    </div>`;
+}
+
+/* ─────────────────────────────────────────────
+   STUDENT PROGRESS
+───────────────────────────────────────────── */
+async function loadStudentProgress() {
+  setPanel('progressPanel');
+  try {
+    const p = await API(`/api/student/${currentUser.userId}/progress`);
+    const el = document.getElementById('progressContent');
+    if (!p.attempts || p.attempts.length === 0) {
+      el.innerHTML = `<div class="empty"><span class="empty-icon">📊</span><p>No quiz attempts yet. Take a quiz to track your progress!</p></div>`;
+      return;
+    }
+    const levels = p.subjectLevels||{};
+    el.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon purple">📝</div>
+          <div class="stat-info"><div class="stat-val">${p.attemptCount}</div><div class="stat-lbl">Total Attempts</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🏅</div>
+          <div class="stat-info"><div class="stat-val">${p.lastLevel||'—'}</div><div class="stat-lbl">Last Performance</div></div></div>
+        <div class="stat-card"><div class="stat-icon blue">🧠</div>
+          <div class="stat-info"><div class="stat-val">${Object.keys(levels).length}</div><div class="stat-lbl">Subjects Attempted</div></div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header"><h3>🧠 Adaptive Knowledge Map</h3></div>
+          <div class="card-body">
+            ${Object.keys(levels).length ? `
+              <div class="knowledge-map">
+                ${Object.keys(levels).map(s=>`
+                  <div class="km-card ${levels[s].toLowerCase()}">
+                    <div class="km-subject">${s}</div>
+                    <span class="level-badge level-${levels[s].toLowerCase()}">${levels[s]}</span>
+                    <div class="km-steps" style="margin-top:10px">
+                      <div class="km-step ${['Intermediate','Advanced'].includes(levels[s])?'done':'current'}"></div>
+                      <div class="km-step ${levels[s]==='Advanced'?'done':levels[s]==='Intermediate'?'current':''}"></div>
+                      <div class="km-step ${levels[s]==='Advanced'?'current':''}"></div>
+                    </div>
+                    <div style="font-size:.75rem;color:var(--gray-500);margin-top:8px">
+                      ${levels[s]==='Advanced'?'🏆 Mastered!'
+                        :levels[s]==='Intermediate'?'Keep going to reach Advanced'
+                        :'Score Full Marks to advance'}
+                    </div>
+                  </div>`).join('')}
+              </div>` : `<div class="empty"><span class="empty-icon">🧠</span><p>No data yet</p></div>`}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>📈 Subject Performance</h3></div>
+          <div class="card-body">
+            ${Object.keys(levels).map(s=>{
+              const subAttempts = p.attempts.filter(a=>a.subject===s);
+              const best = subAttempts.reduce((m,a)=>a.score>m?a.score:m,0);
+              const total = subAttempts[0]?.total||20;
+              const pct = Math.round(best/total*100);
+              return `<div style="margin-bottom:16px">
+                <div style="display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:6px">
+                  <strong>${s}</strong><span>${best}/${total} (${pct}%)</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="fill ${pct>=90?'fill-green':pct>=60?'fill-blue':'fill-orange'}" style="width:${pct}%"></div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>📋 Full Attempt History</h3></div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Subject</th><th>Score</th><th>Performance</th><th>Subject Level</th><th>Date</th></tr></thead>
+              <tbody>
+                ${p.attempts.map((a,i)=>`
+                  <tr>
+                    <td>${i+1}</td><td><strong>${a.subject}</strong></td>
+                    <td><strong>${a.score}/${a.total}</strong></td>
+                    <td><span class="badge ${levelBadgeClass(a.level)}">${a.level}</span></td>
+                    <td><span class="level-badge level-${(a.subjectLevel||'beginner').toLowerCase()}">${a.subjectLevel}</span></td>
+                    <td style="font-size:.8rem;color:var(--gray-500)">${a.dateTime}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+/* ─────────────────────────────────────────────
+   STUDENT ATTENDANCE
+───────────────────────────────────────────── */
+async function loadStudentAttendance() {
+  const courseId = document.getElementById('attCourseSelect').value;
+  const el = document.getElementById('attContent');
+  if (!courseId) { el.innerHTML=''; return; }
+  try {
+    const [records, summary] = await Promise.all([
+      API(`/api/student/${currentUser.userId}/attendance`),
+      API(`/api/student/${currentUser.userId}/attendance/course/${courseId}/summary`)
+    ]);
+    const filtered = records.filter(r=>r.courseId==courseId);
+    const pct = summary.percentage;
+    el.innerHTML = `
+      <div class="stats-grid" style="margin-top:16px">
+        <div class="stat-card"><div class="stat-icon blue">📅</div>
+          <div class="stat-info"><div class="stat-val">${summary.total}</div><div class="stat-lbl">Total Classes</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">✅</div>
+          <div class="stat-info"><div class="stat-val">${summary.present}</div><div class="stat-lbl">Present</div></div></div>
+        <div class="stat-card"><div class="stat-icon red">❌</div>
+          <div class="stat-info"><div class="stat-val">${summary.absent}</div><div class="stat-lbl">Absent</div></div></div>
+        <div class="stat-card"><div class="stat-icon ${pct>=75?'green':'orange'}">📊</div>
+          <div class="stat-info"><div class="stat-val">${pct}%</div><div class="stat-lbl">Attendance %</div></div></div>
+      </div>
+      ${pct < 75 ? `<div class="alert alert-warning"><span>⚠️</span><div>Your attendance is below 75%. Please attend more classes.</div></div>` : ''}
+      <div class="card" style="margin-top:16px">
+        <div class="card-header"><h3>Attendance Records</h3></div>
+        <div class="card-body">
+          ${filtered.length ? `<div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Status</th></tr></thead>
+            <tbody>${filtered.map(r=>`
+              <tr><td>${r.date}</td>
+              <td><span class="badge ${r.status==='PRESENT'?'badge-green':'badge-red'}">${r.status}</span></td>
+              </tr>`).join('')}</tbody>
+          </table></div>` : `<div class="empty"><span class="empty-icon">📅</span><p>No records yet</p></div>`}
+        </div>
+      </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+/* ─────────────────────────────────────────────
+   STUDENT FEEDBACK
+───────────────────────────────────────────── */
+async function submitFeedback() {
+  const courseId = document.getElementById('fbCourse').value;
+  const message  = document.getElementById('fbMessage').value.trim();
+  if (!courseId || !message) return toast('Select course and write feedback','error');
+  try {
+    await API(`/api/student/${currentUser.userId}/feedback`,{
+      method:'POST', body:JSON.stringify({courseId:parseInt(courseId), message})
+    });
+    toast('Feedback submitted!');
+    document.getElementById('fbMessage').value='';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+/* ─────────────────────────────────────────────
+   FACULTY DATA LOADERS
+───────────────────────────────────────────── */
+async function loadFacultyDash() {
+  try {
+    const [courses, students] = await Promise.all([
+      API('/api/faculty/courses'),
+      API('/api/faculty/students/progress')
+    ]);
+    document.getElementById('fdStats').innerHTML = `
+      <div class="stat-card"><div class="stat-icon blue">📚</div>
+        <div class="stat-info"><div class="stat-val">${courses.length}</div><div class="stat-lbl">Total Courses</div></div></div>
+      <div class="stat-card"><div class="stat-icon purple">👥</div>
+        <div class="stat-info"><div class="stat-val">${students.length}</div><div class="stat-lbl">Total Students</div></div></div>
+      <div class="stat-card"><div class="stat-icon green">📝</div>
+        <div class="stat-info"><div class="stat-val">${students.reduce((s,st)=>s+(st.attemptCount||0),0)}</div><div class="stat-lbl">Quiz Attempts</div></div></div>
+    `;
+    // Courses list in dash
+    document.getElementById('fdCourses').innerHTML = courses.length
+      ? courses.slice(0,5).map(c=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;
+            padding:10px;background:var(--gray-50);border-radius:8px;margin-bottom:8px">
+            <div>
+              <div style="font-weight:600;font-size:.9rem">${c.courseName}</div>
+              <div style="font-size:.75rem;color:var(--gray-500)">ID: ${c.courseId}</div>
+            </div>
+            ${c.scheduledSubject ? `<span class="badge badge-green">${c.scheduledSubject}</span>` : '<span class="badge badge-gray">No quiz</span>'}
+          </div>`).join('')
+      : `<div class="empty"><span class="empty-icon">📚</span><p>No courses yet</p></div>`;
+
+    // Recent activity
+    const recent = students.flatMap(s=>(s.attempts||[]).slice(-2).map(a=>({...a,studentName:s.name})))
+      .sort((a,b)=>(b.dateTime||'').localeCompare(a.dateTime||'')).slice(0,6);
+    document.getElementById('fdActivity').innerHTML = recent.length
+      ? recent.map(a=>`
+          <div style="display:flex;align-items:center;justify-content:space-between;
+            padding:10px;background:var(--gray-50);border-radius:8px;margin-bottom:8px">
+            <div>
+              <div style="font-size:.85rem;font-weight:600">${a.studentName}</div>
+              <div style="font-size:.75rem;color:var(--gray-500)">${a.subject} • ${a.dateTime||''}</div>
+            </div>
+            <span class="badge ${levelBadgeClass(a.level)}">${a.score}/${a.total}</span>
+          </div>`).join('')
+      : `<div class="empty"><span class="empty-icon">📊</span><p>No activity yet</p></div>`;
+
+    populateFacultyCourseSelects(courses);
+    loadFacultyCourses();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function populateFacultyCourseSelects(courses) {
+  ['schedCourse','aikenUploadCourse','attCourse','attViewCourse',
+   'exportAttCourse','exportMarksCourse','feedbackCourseFilter'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isFilter = id==='feedbackCourseFilter';
+    el.innerHTML = (isFilter?'<option value="">All Courses</option>':'<option value="">-- Select course --</option>') +
+      courses.map(c=>`<option value="${c.courseId}">${c.courseName}</option>`).join('');
+  });
+}
+
+async function loadFacultyCourses() {
+  const el = document.getElementById('facultyCourseList');
+  if (!el) return;
+  try {
+    const courses = await API('/api/faculty/courses');
+    if (!courses.length) {
+      el.innerHTML = `<div class="empty"><span class="empty-icon">📚</span><p>No courses yet. Create your first course!</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="course-grid">
+      ${courses.map(c=>`
+        <div class="course-card">
+          <div class="course-card-header">
+            <h4>📘 ${c.courseName}</h4>
+            <p>Course ID: ${c.courseId}</p>
+          </div>
+          <div class="course-card-body">
+            <p style="font-size:.85rem;color:var(--gray-600);margin-bottom:12px">
+              ${c.courseDescription||'No description provided.'}
+            </p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${c.scheduledSubject ? `<span class="badge badge-green">Quiz: ${c.scheduledSubject}</span>` : '<span class="badge badge-gray">No quiz scheduled</span>'}
+              ${c.hasBooks ? `<span class="badge badge-blue">📖 Books</span>` : ''}
+              ${c.hasVideos ? `<span class="badge badge-purple">🎬 Videos</span>` : ''}
+            </div>
+          </div>
+          <div class="course-card-footer">
+            <button class="btn btn-outline btn-sm" onclick="openManageCourse(${c.courseId},'${c.courseName.replace(/'/g,"\\'")}')">⚙ Manage</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function openAddCourse() {
+  showModal('Add New Course',`
+    <div class="form-group"><label>Course ID (unique number)</label>
+      <input type="number" id="mCourseId" placeholder="e.g. 101"/></div>
+    <div class="form-group"><label>Course Name</label>
+      <input type="text" id="mCourseName" placeholder="e.g. Computer Networks"/></div>
+    <div class="form-group"><label>Description</label>
+      <textarea id="mCourseDesc" rows="3" placeholder="Brief course description..."></textarea></div>
+    <div class="form-group"><label>Subject Tags (optional)</label>
+      <input type="text" id="mCourseTags" placeholder="e.g. DS, NETWORKING, OS"/>
+      <div class="form-hint">Comma-separated subject codes</div></div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+     <button class="btn btn-primary" onclick="addCourse()">Create Course</button>`
+  );
+}
+
+async function addCourse() {
+  const courseId    = parseInt(document.getElementById('mCourseId').value);
+  const courseName  = document.getElementById('mCourseName').value.trim();
+  const desc        = document.getElementById('mCourseDesc').value.trim();
+  const tags        = document.getElementById('mCourseTags').value.trim();
+  if (!courseId||!courseName) return toast('Course ID and name required','error');
+  try {
+    await API('/api/faculty/courses',{
+      method:'POST', body:JSON.stringify({courseId,courseName,courseDescription:desc,subjectTags:tags})
+    });
+    toast(`Course "${courseName}" created!`);
+    closeModal();
+    loadFacultyDash();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function openManageCourse(courseId, courseName) {
+  showModal(`Manage: ${courseName}`,`
+    <div class="tabs" style="margin-bottom:16px">
+      <button class="tab active" onclick="switchTab(this,'mcBooks')">📖 Books</button>
+      <button class="tab" onclick="switchTab(this,'mcVideos')">🎬 Videos</button>
+    </div>
+    <div class="tab-panel active" id="mcBooks">
+      <p style="font-size:.88rem;color:var(--gray-600);margin-bottom:12px">Upload PDF or document books for students</p>
+      <div class="form-group"><label>Select Book File</label>
+        <input type="file" id="bookFile" accept=".pdf,.doc,.docx,.ppt,.pptx"/></div>
+      <button class="btn btn-primary btn-sm" onclick="uploadBook(${courseId})">📤 Upload Book</button>
+      <div id="bookUploadResult" style="margin-top:10px"></div>
+    </div>
+    <div class="tab-panel" id="mcVideos">
+      <p style="font-size:.88rem;color:var(--gray-600);margin-bottom:12px">Add YouTube or Drive video links</p>
+      <div class="form-group"><label>Video Title</label>
+        <input type="text" id="videoTitle" placeholder="e.g. Introduction to DS"/></div>
+      <div class="form-group"><label>Video URL</label>
+        <input type="url" id="videoUrl" placeholder="https://youtube.com/..."/></div>
+      <button class="btn btn-danger btn-sm" onclick="addVideo(${courseId})">➕ Add Video</button>
+      <div id="videoAddResult" style="margin-top:10px"></div>
+    </div>`,
+    `<button class="btn btn-secondary" onclick="closeModal()">Close</button>`
+  );
+}
+
+async function uploadBook(courseId) {
+  const file = document.getElementById('bookFile').files[0];
+  if (!file) return toast('Select a file','error');
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const res = await fetch(`/api/faculty/courses/${courseId}/books`,{method:'POST',body:fd});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message);
+    document.getElementById('bookUploadResult').innerHTML =
+      `<div class="alert alert-success">✅ ${data.message}</div>`;
+    toast('Book uploaded!');
+    loadFacultyDash();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function addVideo(courseId) {
+  const title = document.getElementById('videoTitle').value.trim();
+  const url   = document.getElementById('videoUrl').value.trim();
+  if (!title||!url) return toast('Enter title and URL','error');
+  try {
+    await API(`/api/faculty/courses/${courseId}/videos`,{
+      method:'POST', body:JSON.stringify({videoTitle:title,videoUrl:url})
+    });
+    document.getElementById('videoAddResult').innerHTML =
+      `<div class="alert alert-success">✅ Video added: ${title}</div>`;
+    toast('Video added!');
+    loadFacultyDash();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+/* ─────────────────────────────────────────────
+   FACULTY QUIZ MGMT
+───────────────────────────────────────────── */
+async function scheduleQuiz() {
+  const courseId = document.getElementById('schedCourse').value;
+  const subject  = document.getElementById('schedSubject').value;
+  if (!courseId) return toast('Select a course','error');
+  try {
+    await API(`/api/faculty/courses/${courseId}/schedule-subject-quiz/${subject}`,{method:'POST'});
+    toast(`Quiz scheduled: ${subject}`);
+    loadFacultyDash();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function uploadAikenFile() {
+  const courseId = document.getElementById('aikenUploadCourse').value;
+  const subject  = document.getElementById('aikenUploadSubject').value.trim().toUpperCase();
+  const file     = document.getElementById('aikenFile').files[0];
+  if (!courseId||!subject) return toast('Select course and enter subject','error');
+  if (!file) return toast('Select a .txt file','error');
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const res = await fetch(`/api/faculty/courses/${courseId}/aiken-quiz/${subject}`,{method:'POST',body:fd});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message);
+    toast(`${data.questionCount} questions uploaded for ${subject}!`);
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function uploadAikenText() {
+  const courseId = document.getElementById('aikenUploadCourse').value;
+  const subject  = document.getElementById('aikenUploadSubject').value.trim().toUpperCase();
+  const content  = document.getElementById('aikenTextContent').value.trim();
+  if (!courseId||!subject) return toast('Select course and enter subject','error');
+  if (!content) return toast('Paste Aiken content','error');
+  try {
+    const data = await API(`/api/faculty/courses/${courseId}/aiken-quiz/${subject}/text`,{
+      method:'POST', body:JSON.stringify({content})
+    });
+    toast(`${data.questionCount} questions uploaded for ${subject}!`);
+    document.getElementById('aikenTextContent').value='';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+/* ─────────────────────────────────────────────
+   FACULTY STUDENTS
+───────────────────────────────────────────── */
+async function loadFacultyStudents() {
+  const el = document.getElementById('studentList');
+  if (!el) return;
+  try {
+    const students = await API('/api/faculty/students/progress');
+    if (!students.length) {
+      el.innerHTML = `<div class="empty"><span class="empty-icon">👥</span><p>No students registered yet</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="card"><div class="card-header"><h3>All Students (${students.length})</h3></div>
+      <div class="card-body table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Attempts</th><th>Last Performance</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${students.map(s=>`
+              <tr>
+                <td>${s.studentId}</td>
+                <td><strong>${s.name}</strong></td>
+                <td>${s.attemptCount||0}</td>
+                <td><span class="badge ${levelBadgeClass(s.lastLevel)}">${s.lastLevel||'No attempts'}</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="showStudentDetail(${s.studentId},'${s.name}')">View Details</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function showStudentDetail(studentId, name) {
+  API(`/api/faculty/students/progress`)
+  .then(students=>{
+    const s = students.find(st=>st.studentId===studentId);
+    if (!s) return;
+    const attempts = s.attempts||[];
+    showModal(`Student: ${name}`,`
+      <div class="stats-grid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="stat-card"><div class="stat-icon blue">📝</div>
+          <div class="stat-info"><div class="stat-val">${s.attemptCount||0}</div><div class="stat-lbl">Quiz Attempts</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">🏅</div>
+          <div class="stat-info"><div class="stat-val">${s.lastLevel||'—'}</div><div class="stat-lbl">Last Level</div></div></div>
+      </div>
+      <div class="divider"></div>
+      <h4 style="margin-bottom:10px">Quiz History</h4>
+      ${attempts.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Subject</th><th>Score</th><th>Level</th><th>Date</th></tr></thead>
+        <tbody>${attempts.map(a=>`
+          <tr>
+            <td><strong>${a.subject}</strong></td>
+            <td>${a.score}/${a.total}</td>
+            <td><span class="badge ${levelBadgeClass(a.level)}">${a.level}</span></td>
+            <td style="font-size:.8rem">${a.dateTime||''}</td>
+          </tr>`).join('')}</tbody>
+      </table></div>` : '<p style="color:var(--gray-500)">No quiz attempts yet</p>'}
+    `);
+  }).catch(e=>toast(e.message,'error'));
+}
+
+/* ─────────────────────────────────────────────
+   FACULTY ATTENDANCE
+───────────────────────────────────────────── */
+async function loadAttStudents() {
+  const courseId = document.getElementById('attCourse').value;
+  const listEl   = document.getElementById('attStudentList');
+  const submitEl = document.getElementById('attSubmitArea');
+  if (!courseId) { listEl.innerHTML=''; submitEl.style.display='none'; return; }
+  // Set today's date as default
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('attDate').value = today;
+  try {
+    const students = await API('/api/faculty/students/progress');
+    if (!students.length) {
+      listEl.innerHTML = `<div class="empty"><span class="empty-icon">👥</span><p>No students found</p></div>`;
+      return;
+    }
+    attState = {};
+    listEl.innerHTML = `<div class="att-list">
+      ${students.map(s=>`
+        <div class="att-row">
+          <div class="att-info">
+            <div class="att-avatar">${s.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <div style="font-weight:600;font-size:.9rem">${s.name}</div>
+              <div style="font-size:.75rem;color:var(--gray-500)">ID: ${s.studentId}</div>
+            </div>
+          </div>
+          <div class="att-controls">
+            <button class="att-btn present" id="att-P-${s.studentId}"
+              onclick="setAtt(${s.studentId},'PRESENT')">✅ Present</button>
+            <button class="att-btn absent" id="att-A-${s.studentId}"
+              onclick="setAtt(${s.studentId},'ABSENT')">❌ Absent</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+    submitEl.style.display='block';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function setAtt(studentId, status) {
+  attState[studentId] = status;
+  document.getElementById(`att-P-${studentId}`).classList.toggle('active', status==='PRESENT');
+  document.getElementById(`att-A-${studentId}`).classList.toggle('active', status==='ABSENT');
+}
+
+async function submitAttendance() {
+  const courseId = document.getElementById('attCourse').value;
+  const date     = document.getElementById('attDate').value;
+  if (!courseId||!date) return toast('Select course and date','error');
+  const presentIds = Object.entries(attState).filter(([,v])=>v==='PRESENT').map(([k])=>parseInt(k));
+  const absentIds  = Object.entries(attState).filter(([,v])=>v==='ABSENT').map(([k])=>parseInt(k));
+  if (presentIds.length+absentIds.length===0) return toast('Mark at least one student','error');
+  try {
+    await API('/api/faculty/attendance',{
+      method:'POST', body:JSON.stringify({
+        courseId:parseInt(courseId), date, presentIds, absentIds
+      })
+    });
+    toast('Attendance saved!');
+    attState = {};
+    document.getElementById('attStudentList').innerHTML='';
+    document.getElementById('attSubmitArea').style.display='none';
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function loadAttView() {
+  const courseId = document.getElementById('attViewCourse').value;
+  const el = document.getElementById('attViewContent');
+  if (!courseId) { el.innerHTML=''; return; }
+  try {
+    const records = await API(`/api/faculty/attendance/course/${courseId}`);
+    if (!records.length) {
+      el.innerHTML = `<div class="empty"><span class="empty-icon">📅</span><p>No attendance records yet</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div class="card" style="margin-top:16px">
+      <div class="card-header"><h3>Attendance Records</h3>
+        <a class="btn btn-success btn-sm" onclick="exportAttendance()">⬇ Export Excel</a>
+      </div>
+      <div class="card-body table-wrap">
+        <table>
+          <thead><tr><th>Student ID</th><th>Name</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>
+            ${records.map(r=>`
+              <tr>
+                <td>${r.studentId}</td><td>${r.studentName}</td><td>${r.date}</td>
+                <td><span class="badge ${r.status==='PRESENT'?'badge-green':'badge-red'}">${r.status}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+/* ─────────────────────────────────────────────
+   FACULTY EXPORT
+───────────────────────────────────────────── */
+function exportAttendance() {
+  const el = document.getElementById('exportAttCourse') || document.getElementById('attViewCourse');
+  const courseId = el ? el.value : null;
+  if (!courseId) return toast('Select a course','error');
+  window.open(`/api/faculty/export/attendance/${courseId}`, '_blank');
+}
+
+function exportMarks() {
+  const courseId = document.getElementById('exportMarksCourse').value;
+  if (!courseId) return toast('Select a course','error');
+  window.open(`/api/faculty/export/marks/${courseId}`, '_blank');
+}
+
+/* ─────────────────────────────────────────────
+   FACULTY FEEDBACK
+───────────────────────────────────────────── */
+async function loadFacultyFeedback() {
+  const courseId = document.getElementById('feedbackCourseFilter')?.value;
+  const el = document.getElementById('feedbackList');
+  if (!el) return;
+  try {
+    const url = courseId
+      ? `/api/faculty/feedback/course/${courseId}`
+      : '/api/faculty/feedback';
+    const feedback = await API(url);
+    if (!feedback.length) {
+      el.innerHTML = `<div class="empty"><span class="empty-icon">💬</span><p>No feedback yet</p></div>`;
+      return;
+    }
+    el.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
+      ${feedback.map(f=>`
+        <div class="card">
+          <div class="card-body" style="display:flex;gap:16px">
+            <div class="att-avatar" style="flex-shrink:0">S</div>
+            <div>
+              <div style="font-size:.8rem;color:var(--gray-500);margin-bottom:4px">
+                Student #${f.studentId} • Course #${f.courseId}
+              </div>
+              <p style="font-size:.92rem;line-height:1.6">${f.message}</p>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  } catch(e) { toast(e.message,'error'); }
+}
+
+/* ─────────────────────────────────────────────
+   SHARED NAV PANEL HOOKS
+───────────────────────────────────────────── */
+const origSetPanel = setPanel;
+window.setPanel = function(id) {
+  origSetPanel(id);
+  const role = currentUser?.role;
+  if (id==='progressPanel')       loadStudentProgress();
+  if (id==='facultyCoursePanel')  loadFacultyCourses();
+  if (id==='facultyStudentPanel') loadFacultyStudents();
+  if (id==='facultyFeedbackPanel')loadFacultyFeedback();
+  if (id==='facultyQuizPanel')    setTimeout(populateQuizPanelCourses,200);
+  if (id==='coursePanel')         loadStudentDash();
+  if (id==='quizPanel')           populateQuizPanelStudentCourses();
+  if (id==='attendancePanel')     populateStudentAttSelect();
+  if (id==='feedbackPanel')       populateStudentFeedbackSelect();
+};
+
+async function populateQuizPanelCourses() {
+  const courses = await API('/api/faculty/courses').catch(()=>[]);
+  ['schedCourse','aikenUploadCourse'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '<option value="">-- Select course --</option>' +
+      courses.map(c=>`<option value="${c.courseId}">${c.courseName}</option>`).join('');
+  });
+}
+
+async function populateQuizPanelStudentCourses() {
+  const courses = await API(`/api/student/${currentUser.userId}/courses`).catch(()=>[]);
+  const el = document.getElementById('aikenCourse');
+  if (el) {
+    el.innerHTML = '<option value="">-- Select course --</option>' +
+      courses.map(c=>`<option value="${c.courseId}">${c.courseName}</option>`).join('');
+  }
+}
+
+async function populateStudentAttSelect() {
+  const courses = await API(`/api/student/${currentUser.userId}/courses`).catch(()=>[]);
+  const el = document.getElementById('attCourseSelect');
+  if (el) {
+    el.innerHTML = '<option value="">-- Select course --</option>' +
+      courses.map(c=>`<option value="${c.courseId}">${c.courseName}</option>`).join('');
+  }
+}
+
+async function populateStudentFeedbackSelect() {
+  const courses = await API(`/api/student/${currentUser.userId}/courses`).catch(()=>[]);
+  const el = document.getElementById('fbCourse');
+  if (el) {
+    el.innerHTML = '<option value="">-- Select course --</option>' +
+      courses.map(c=>`<option value="${c.courseId}">${c.courseName}</option>`).join('');
+  }
+}
+
+/* ─────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────── */
+function levelBadgeClass(level) {
+  if (!level) return 'badge-gray';
+  if (level==='Full Marks') return 'badge-green';
+  if (level==='Excellent')  return 'badge-blue';
+  if (level==='Moderate')   return 'badge-orange';
+  if (level==='Very Poor')  return 'badge-red';
+  return 'badge-gray';
+}
+
+function switchTab(btn, targetId) {
+  const container = btn.closest('.tabs').parentElement;
+  container.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  container.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  const target = container.querySelector('#'+targetId);
+  if (target) target.classList.add('active');
+}
+
+// Init date display
+document.getElementById('topbarDate').textContent =
+  new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
